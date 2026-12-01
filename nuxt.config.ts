@@ -54,8 +54,7 @@ export default defineNuxtConfig({
   },
 
   runtimeConfig: {
-    zohoEmail: process.env.ZOHO_EMAIL ?? '',
-    zohoPassword: process.env.ZOHO_PASSWORD ?? '',
+    resendApiKey: process.env.RESEND_API_KEY ?? '',
     contactToEmail: process.env.CONTACT_TO_EMAIL ?? '',
   },
 })
