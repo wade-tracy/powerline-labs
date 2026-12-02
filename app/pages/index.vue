@@ -1,28 +1,192 @@
 <script setup lang="ts">
+const title = 'Powerline Labs | Production web and mobile apps, built by one senior engineer'
+const description =
+  'I build, maintain and extend production web and mobile apps, and I use AI coding agents to ship them faster without giving up control or quality. Fixed-price projects, and you work directly with the person building it.'
+
 useSeoMeta({
-  title: 'Powerline Labs — Web & Mobile App Development',
-  description:
-    'Powerline Labs builds high-performance web and mobile applications for businesses ready to move fast. Modern tech, clean code, real results.',
-  ogTitle: 'Powerline Labs — Web & Mobile App Development',
-  ogDescription:
-    'Powerline Labs builds high-performance web and mobile applications for businesses ready to move fast.',
+  title,
+  description,
+  ogTitle: title,
+  ogDescription: description,
   ogUrl: 'https://powerlinelabs.com',
+  twitterTitle: title,
+  twitterDescription: description,
 })
 
-// ── Nav ──────────────────────────────────────────────────────────────────────
-const navOpen = ref(false)
+// Without JavaScript the scroll effect can't run, so show every illustration fully colored.
+useHead({
+  noscript: [{ innerHTML: '<style>.scroll-fill{--fill:100% !important}</style>' }],
+})
 
+// ── Navigation ───────────────────────────────────────────────────────────────
 const navLinks = [
   { label: 'Services', href: '#services' },
+  { label: 'Work', href: '#work' },
   { label: 'Process', href: '#process' },
-  { label: 'Contact', href: '#contact' },
+  { label: 'About', href: '#about' },
 ]
 
-function closeNav() {
-  navOpen.value = false
+const menuOpen = ref(false)
+const menuButton = ref<HTMLButtonElement | null>(null)
+const closeButton = ref<HTMLButtonElement | null>(null)
+
+async function openMenu() {
+  menuOpen.value = true
+  await nextTick()
+  closeButton.value?.focus()
 }
 
-// ── Contact form ──────────────────────────────────────────────────────────────
+async function closeMenu() {
+  menuOpen.value = false
+  await nextTick()
+  menuButton.value?.focus()
+}
+
+function onKeydown(event: KeyboardEvent) {
+  if (event.key === 'Escape' && menuOpen.value) closeMenu()
+}
+
+// The open menu covers the page, so stop the page behind it from scrolling.
+watch(menuOpen, (open) => {
+  document.documentElement.style.overflow = open ? 'hidden' : ''
+})
+
+onMounted(() => window.addEventListener('keydown', onKeydown))
+onBeforeUnmount(() => {
+  window.removeEventListener('keydown', onKeydown)
+  document.documentElement.style.overflow = ''
+})
+
+// ── Content ──────────────────────────────────────────────────────────────────
+const workSplit = [
+  { task: 'Scope, architecture and trade-offs', owner: 'Me', mine: true },
+  { task: 'Writing the code, in volume', owner: 'AI agents', mine: false },
+  { task: 'Tests and quality gates', owner: 'Agents, to my standard', mine: false },
+  { task: 'Review of every change', owner: 'Me', mine: true },
+  { task: 'What ships to production', owner: 'Me', mine: true },
+]
+
+const buildServices = [
+  {
+    title: 'Build',
+    body: 'New software, from first conversation to launch, for the web, iOS and Android.',
+    points: [
+      'MVPs you can put in front of customers',
+      'Internal tools that replace spreadsheets',
+      'Integrations between the systems you already use',
+      'Web, iOS and Android apps',
+    ],
+    note: 'Vue and Nuxt, React and Next.js, Capacitor, Expo and React Native, Supabase, Firebase',
+  },
+  {
+    title: 'Upgrade and rescue',
+    body: 'For an app that already exists and needs to be brought up to date, finished, or made dependable.',
+    points: [
+      'Framework migrations: Vue 2 to Vue 3, Cordova to Capacitor',
+      'Finishing an app that stalled part-way',
+      'Hardening an app before real users depend on it',
+      'Ongoing maintenance',
+    ],
+    note: 'Includes apps started with AI app builders or by a previous developer',
+  },
+]
+
+const agentPackages = [
+  {
+    label: 'Workshop',
+    title: 'Hands-on workshop',
+    body: 'Your team works through agent-driven development on your own codebase, with me in the room.',
+  },
+  {
+    label: '1 to 2 weeks',
+    title: 'Setup engagement',
+    body: 'I set up the context files, conventions, skills and review pipeline in your repositories, then hand them over.',
+  },
+  {
+    label: 'Monthly',
+    title: 'Ongoing support',
+    body: 'A monthly retainer to keep the setup current as your codebase, your team and the tools change.',
+  },
+]
+
+const platformServices = [
+  {
+    title: 'MCP servers',
+    body: 'Let AI assistants such as Claude and ChatGPT use your product securely, on behalf of your own customers.',
+    points: ['OAuth sign-in', "Each user's own permissions, enforced", 'Safe handling of user-written content'],
+  },
+  {
+    title: 'Hosting and support',
+    body: 'After launch I can stay on as a monthly retainer, so the person who built your app is the one keeping it running.',
+    points: [
+      'Hosting set up in accounts you own',
+      'Uptime monitoring',
+      'Regular updates and maintenance',
+      'Priority bug fixes',
+    ],
+  },
+]
+
+const work = [
+  {
+    kind: 'app' as const,
+    label: 'Web, iOS, Android',
+    title: 'Equipment-tracking SaaS',
+    points: [
+      'Lead maintainer since 2023',
+      'Migrated the apps from Cordova to Capacitor and from Vue 2 to Vue 3',
+      'Major contributor to a ground-up version 2 on Nuxt, Supabase and PowerSync, delivered through an agent-driven spec, plan, implement workflow',
+    ],
+  },
+  {
+    kind: 'chat' as const,
+    label: 'Web, MCP, API',
+    title: 'Field-service CRM SaaS',
+    points: [
+      "Built an MCP server with around 100 tools, OAuth sign-in, and the signed-in user's own permissions",
+      'Built jobs and scheduling, customer texting, a public REST API and a Jobber integration',
+    ],
+  },
+  {
+    kind: 'pipeline' as const,
+    label: 'Developer tooling',
+    title: 'Autonomous build pipeline',
+    points: [
+      'Takes Linear issues and runs a fresh Claude Code agent for each one',
+      'Test-driven development, quality gates, review and fix passes, then a draft pull request',
+      'Pauses for a human on any real decision',
+      'Runs on a dedicated VM provisioned with Terraform',
+    ],
+  },
+]
+
+// Each step's phone is a little more built than the last: wireframe at Discovery, full color at Launch.
+const steps = [
+  { title: 'Discovery', body: "We talk through what you need, who will use it and what's in the way.", built: 0 },
+  {
+    title: 'Fixed scope and price',
+    body: 'I write up exactly what will be built and what it costs. You know the number before any work starts.',
+    built: 35,
+  },
+  {
+    title: 'Build, with weekly demos',
+    body: 'AI agents write code in volume. I review every change and hold it to tests. You see working software each week.',
+    built: 70,
+  },
+  {
+    title: 'Launch and handoff',
+    body: 'I launch it and hand over documentation your next developer can follow. Ongoing support is optional.',
+    built: 100,
+  },
+]
+
+const commitments = [
+  { title: 'Fixed-price projects', body: 'The scope and the price are agreed in writing first.' },
+  { title: 'You own everything', body: 'Every account and every line of code is yours, from day one.' },
+  { title: 'Clean handoff', body: "You're never locked in to me. The handoff docs make sure of it." },
+]
+
+// ── Contact form ─────────────────────────────────────────────────────────────
 interface ContactForm {
   name: string
   email: string
@@ -30,13 +194,7 @@ interface ContactForm {
   message: string
 }
 
-const form = reactive<ContactForm>({
-  name: '',
-  email: '',
-  company: '',
-  message: '',
-})
-
+const form = reactive<ContactForm>({ name: '', email: '', company: '', message: '' })
 const formStatus = ref<'idle' | 'submitting' | 'success' | 'error'>('idle')
 const formError = ref('')
 
@@ -45,427 +203,435 @@ async function submitForm() {
   formError.value = ''
 
   try {
-    await $fetch('/api/contact', {
-      method: 'POST',
-      body: { ...form },
-    })
+    await $fetch('/api/contact', { method: 'POST', body: { ...form } })
     formStatus.value = 'success'
     form.name = ''
     form.email = ''
     form.company = ''
     form.message = ''
-  } catch (err: unknown) {
+  } catch {
     formStatus.value = 'error'
-    formError.value =
-      err instanceof Error ? err.message : 'Something went wrong. Please try again.'
+    formError.value = 'Your message did not send. Please try again, or email me directly.'
   }
 }
 </script>
 
 <template>
-  <div class="min-h-screen bg-white text-slate-900">
-
-    <!-- ── Navbar ──────────────────────────────────────────────────────────── -->
-    <header class="fixed top-0 inset-x-0 z-50 bg-white/90 backdrop-blur-md border-b border-slate-100">
-      <div class="mx-auto max-w-6xl px-6 h-16 flex items-center justify-between">
-        <!-- Logo -->
-        <a href="#" class="flex items-center gap-2.5">
-          <InsulatorLogo :size="30" />
-          <span class="font-bold text-slate-900 text-lg tracking-tight">Powerline Labs</span>
+  <div class="bg-slate-100 text-slate-900">
+    <!-- ── Header ──────────────────────────────────────────────────────────── -->
+    <header class="border-b border-slate-200 bg-white">
+      <div class="mx-auto flex max-w-[1200px] flex-wrap items-center justify-between gap-x-8 gap-y-3 px-6 py-3">
+        <a href="#top" class="flex min-h-11 items-center gap-2.5">
+          <InsulatorLogo :size="24" class="text-accent" />
+          <span class="font-serif text-[20px] font-semibold">Powerline Labs</span>
         </a>
-
-        <!-- Desktop nav -->
-        <nav class="hidden md:flex items-center gap-8">
-          <a
-            v-for="link in navLinks"
-            :key="link.href"
-            :href="link.href"
-            class="text-sm font-medium text-slate-600 hover:text-slate-900 transition-colors"
-          >{{ link.label }}</a>
+        <nav aria-label="Main" class="flex flex-wrap items-center gap-x-7 gap-y-1 text-[14px] font-medium">
+          <a v-for="link in navLinks" :key="link.href" :href="link.href" class="hidden py-3 hover:text-slate-700 tab:inline">
+            {{ link.label }}
+          </a>
           <a
             href="#contact"
-            class="text-sm font-semibold px-4 py-2 rounded-lg bg-blue-600 text-white hover:bg-blue-700 transition-colors"
-          >Let's Talk</a>
+            class="hidden min-h-11 items-center rounded-md bg-slate-800 px-4 font-semibold text-slate-50 tab:inline-flex"
+          >Tell me about your project</a>
+          <button
+            ref="menuButton"
+            type="button"
+            aria-label="Open menu"
+            :aria-expanded="menuOpen"
+            aria-controls="mobile-menu"
+            class="inline-flex h-11 w-11 items-center justify-center rounded-md border border-slate-300 bg-white tab:hidden"
+            @click="openMenu"
+          >
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true">
+              <path d="M3 5.5h14M3 10h14M3 14.5h14" />
+            </svg>
+          </button>
         </nav>
+      </div>
+    </header>
 
-        <!-- Mobile burger -->
+    <!-- ── Phone menu ──────────────────────────────────────────────────────── -->
+    <div
+      v-if="menuOpen"
+      id="mobile-menu"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Menu"
+      class="fixed inset-0 z-50 flex flex-col overflow-y-auto bg-white tab:hidden"
+    >
+      <div class="flex items-center justify-between border-b border-slate-200 px-6 py-3">
+        <a href="#top" class="flex min-h-11 items-center gap-2.5" @click="closeMenu">
+          <InsulatorLogo :size="24" class="text-accent" />
+          <span class="font-serif text-[20px] font-semibold">Powerline Labs</span>
+        </a>
         <button
-          class="md:hidden p-2 rounded-md text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors"
-          :aria-expanded="navOpen"
-          aria-label="Toggle menu"
-          @click="navOpen = !navOpen"
+          ref="closeButton"
+          type="button"
+          aria-label="Close menu"
+          class="inline-flex h-11 w-11 items-center justify-center rounded-md border border-slate-300 bg-white"
+          @click="closeMenu"
         >
-          <svg v-if="!navOpen" width="20" height="20" viewBox="0 0 20 20" fill="currentColor">
-            <rect y="3" width="20" height="2" rx="1"/>
-            <rect y="9" width="20" height="2" rx="1"/>
-            <rect y="15" width="20" height="2" rx="1"/>
-          </svg>
-          <svg v-else width="20" height="20" viewBox="0 0 20 20" fill="currentColor">
-            <path d="M4 4L16 16M16 4L4 16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true">
+            <path d="M4.5 4.5l11 11M15.5 4.5l-11 11" />
           </svg>
         </button>
       </div>
-
-      <!-- Mobile menu -->
-      <div v-if="navOpen" class="md:hidden border-t border-slate-100 bg-white px-6 py-4 flex flex-col gap-4">
+      <nav aria-label="Main" class="flex flex-col px-6 pt-2">
         <a
           v-for="link in navLinks"
           :key="link.href"
           :href="link.href"
-          class="text-sm font-medium text-slate-700 py-1"
-          @click="closeNav"
-        >{{ link.label }}</a>
-        <a
-          href="#contact"
-          class="text-sm font-semibold px-4 py-2 rounded-lg bg-blue-600 text-white text-center"
-          @click="closeNav"
-        >Let's Talk</a>
+          class="flex min-h-16 items-center justify-between border-b border-slate-200 font-serif text-[26px] font-semibold"
+          @click="closeMenu"
+        >
+          {{ link.label }}
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#475569" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M7.5 4.5L13 10l-5.5 5.5" />
+          </svg>
+        </a>
+      </nav>
+      <div class="flex flex-col gap-3 px-6 pb-8 pt-7">
+        <a href="#contact" class="btn btn-primary min-h-[52px] text-[16px]" @click="closeMenu">Tell me about your project</a>
+        <p class="text-center text-[14px] text-slate-600">I reply within one business day.</p>
       </div>
-    </header>
-
-    <!-- ── Hero ───────────────────────────────────────────────────────────── -->
-    <section class="relative bg-slate-900 text-white pt-32 pb-28 overflow-hidden">
-      <!-- Background grid pattern -->
-      <div class="absolute inset-0 opacity-[0.04]" style="background-image: linear-gradient(#fff 1px, transparent 1px), linear-gradient(90deg, #fff 1px, transparent 1px); background-size: 40px 40px;"></div>
-      <!-- Gradient orb -->
-      <div class="absolute -top-32 -right-32 w-150 h-150 rounded-full opacity-20" style="background: radial-gradient(circle, #3B82F6, transparent 70%);"></div>
-      <div class="absolute bottom-0 -left-16 w-100 h-100 rounded-full opacity-10" style="background: radial-gradient(circle, #6366F1, transparent 70%);"></div>
-
-      <div class="relative mx-auto max-w-6xl px-6 text-center">
-        <span class="inline-block text-xs font-semibold tracking-widest text-blue-400 uppercase mb-6 px-3 py-1 rounded-full border border-blue-500/30 bg-blue-500/10">
-          Web &amp; Mobile App Studio
-        </span>
-        <h1 class="text-5xl md:text-6xl lg:text-7xl font-extrabold leading-[1.08] tracking-tight max-w-4xl mx-auto">
-          Apps That Move at the<br>
-          <span class="text-transparent bg-clip-text" style="background-image: linear-gradient(135deg, #60A5FA, #818CF8);">Speed of Your Business</span>
-        </h1>
-        <p class="mt-6 text-lg md:text-xl text-slate-400 max-w-2xl mx-auto leading-relaxed">
-          Powerline Labs designs and builds high-performance web and mobile applications — from idea to launch, fast.
-        </p>
-        <div class="mt-10 flex flex-col sm:flex-row gap-4 justify-center">
-          <a
-            href="#contact"
-            class="inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-semibold text-sm transition-colors shadow-lg shadow-blue-600/25"
-          >
-            Start a Project
-            <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8H13M13 8L9 4M13 8L9 12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          </a>
-          <a
-            href="#services"
-            class="inline-flex items-center justify-center px-7 py-3.5 rounded-xl border border-slate-700 hover:border-slate-500 text-slate-300 hover:text-white font-semibold text-sm transition-colors"
-          >
-            View Services
-          </a>
-        </div>
-
-        <!-- Value props row -->
-        <div class="mt-20 grid grid-cols-3 gap-6 max-w-2xl mx-auto border-t border-slate-800 pt-10">
-          <div class="flex flex-col items-center gap-2">
-            <div class="w-10 h-10 rounded-lg bg-slate-800 flex items-center justify-center">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#60A5FA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/>
-                <rect x="5" y="17" width="6" height="7" rx="1" style="display:none"/>
-              </svg>
-            </div>
-            <div class="text-sm font-semibold text-white">Web &amp; Mobile</div>
-            <div class="text-xs text-slate-500 text-center leading-relaxed">One studio, all platforms</div>
-          </div>
-          <div class="flex flex-col items-center gap-2 border-x border-slate-800">
-            <div class="w-10 h-10 rounded-lg bg-slate-800 flex items-center justify-center">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#60A5FA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>
-              </svg>
-            </div>
-            <div class="text-sm font-semibold text-white">Direct Access</div>
-            <div class="text-xs text-slate-500 text-center leading-relaxed">You talk to the builder</div>
-          </div>
-          <div class="flex flex-col items-center gap-2">
-            <div class="w-10 h-10 rounded-lg bg-slate-800 flex items-center justify-center">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#60A5FA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
-              </svg>
-            </div>
-            <div class="text-sm font-semibold text-white">Supported Long-term</div>
-            <div class="text-xs text-slate-500 text-center leading-relaxed">We stay after launch</div>
-          </div>
-        </div>
+      <div class="mt-auto border-t border-slate-200 px-6 pb-7 pt-5 text-[14px] text-slate-600">
+        Prefer email?
+        <a href="mailto:support@powerlinelabs.com" class="font-semibold text-slate-900 underline">support@powerlinelabs.com</a>
       </div>
-    </section>
+    </div>
 
-    <!-- ── Services ───────────────────────────────────────────────────────── -->
-    <section id="services" class="py-24 bg-white">
-      <div class="mx-auto max-w-6xl px-6">
-        <div class="text-center mb-16">
-          <span class="text-xs font-semibold tracking-widest text-blue-600 uppercase">What We Build</span>
-          <h2 class="mt-3 text-4xl font-extrabold tracking-tight text-slate-900">Our Services</h2>
-          <p class="mt-4 text-slate-500 max-w-xl mx-auto">
-            We partner with startups and established businesses to build the digital products they need to grow.
+    <main id="top">
+      <!-- ── Hero ──────────────────────────────────────────────────────────── -->
+      <section class="mx-auto flex max-w-[1200px] flex-wrap items-center gap-x-10 gap-y-12 px-6 pb-20 pt-14 tab:pt-22">
+        <div class="flex min-w-0 flex-[1_1_400px] flex-col gap-6">
+          <p class="eyebrow">One-person software studio</p>
+          <h1 class="text-balance font-serif text-[34px] font-semibold leading-[1.08] tracking-[-0.01em] tab:text-[50px]">
+            Production web and mobile apps, built by the person you talk to.
+          </h1>
+          <p class="max-w-[560px] text-[19px] leading-[1.6] text-slate-700">
+            I build, maintain and extend production web and mobile apps, and I use AI coding agents to ship them faster without giving up control or quality.
+          </p>
+          <div class="mt-2 flex flex-wrap gap-3">
+            <a href="#contact" class="btn btn-primary">Tell me about your project</a>
+            <a href="#work" class="btn btn-secondary">See recent work</a>
+          </div>
+          <p class="text-[14px] text-slate-600">I reply within one business day.</p>
+        </div>
+        <div class="min-w-0 max-w-full flex-[0_1_640px]">
+          <DeviceGroup />
+        </div>
+      </section>
+
+      <!-- ── How the work is split ─────────────────────────────────────────── -->
+      <section aria-labelledby="split-h" class="mx-auto flex max-w-[1200px] flex-wrap items-center gap-x-16 gap-y-10 px-6 pb-14 tab:pb-22">
+        <div class="flex min-w-0 flex-[1_1_400px] flex-col gap-4">
+          <p class="eyebrow">How I use AI</p>
+          <h2 id="split-h" class="font-serif text-[28px] font-semibold leading-[1.15] tab:text-[36px]">
+            Agents do the volume. I own the decisions.
+          </h2>
+          <p class="text-[17px] leading-[1.6] text-slate-700">
+            AI coding agents write most of the code on my projects. The scope, the architecture, the test standards and the review of every change stay with me. That is how the work ships faster without the quality slipping.
           </p>
         </div>
+        <div class="card flex min-w-0 flex-[1_1_380px] flex-col gap-4 p-6">
+          <h3 class="font-serif text-[20px] font-semibold">How the work is split</h3>
+          <ul class="flex flex-col text-[14px]">
+            <li
+              v-for="row in workSplit"
+              :key="row.task"
+              class="flex items-center justify-between gap-4 border-t border-slate-200 py-3"
+            >
+              <span>{{ row.task }}</span>
+              <span
+                class="shrink-0 rounded-full px-2.5 py-0.5 text-[12px] font-semibold"
+                :class="row.mine ? 'bg-accent-tint text-accent-ink' : 'bg-slate-100 text-slate-700'"
+              >{{ row.owner }}</span>
+            </li>
+          </ul>
+        </div>
+      </section>
 
-        <div class="grid md:grid-cols-3 gap-8">
-          <!-- Web Apps -->
-          <div class="group rounded-2xl border border-slate-200 p-8 hover:border-blue-200 hover:shadow-xl hover:shadow-blue-50 transition-all duration-300">
-            <div class="w-12 h-12 rounded-xl bg-blue-50 flex items-center justify-center mb-6 group-hover:bg-blue-600 transition-colors">
-              <svg class="text-blue-600 group-hover:text-white transition-colors" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/>
+      <!-- ── Who I work with ───────────────────────────────────────────────── -->
+      <section aria-labelledby="who-h" class="border-y border-slate-200 bg-white">
+        <div class="mx-auto flex max-w-[1200px] flex-col gap-10 px-6 py-18">
+          <h2 id="who-h" class="font-serif text-[32px] font-semibold leading-[1.2]">Who I work with</h2>
+          <div class="grid grid-cols-[repeat(auto-fit,minmax(280px,1fr))] gap-10">
+            <div class="flex flex-col gap-2.5">
+              <svg class="text-accent-ink" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="4" width="18" height="16" rx="2" />
+                <path d="M3 9h18M8 14h8" />
               </svg>
+              <h3 class="text-[17px] font-semibold">You need something built</h3>
+              <p class="text-[15px] text-slate-600">
+                A small or mid-size business that needs an internal tool, an MVP, an integration, or a customer-facing web or mobile app.
+              </p>
             </div>
-            <h3 class="text-xl font-bold text-slate-900 mb-3">Web Applications</h3>
-            <p class="text-slate-500 leading-relaxed text-sm">
-              Fast, scalable web apps built with modern frameworks. From SaaS platforms to internal tools, we deliver production-ready software that performs.
-            </p>
-            <ul class="mt-6 space-y-2">
-              <li v-for="item in ['Vue / React / Nuxt', 'REST APIs', 'Cloud-native deployment', 'SEO-ready architecture']" :key="item" class="flex items-center gap-2 text-sm text-slate-600">
-                <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><circle cx="7" cy="7" r="7" fill="#EFF6FF"/><path d="M4 7L6.5 9.5L10 5" stroke="#2563EB" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                {{ item }}
-              </li>
-            </ul>
-          </div>
-
-          <!-- Mobile Apps -->
-          <div class="group rounded-2xl border border-slate-200 p-8 hover:border-blue-200 hover:shadow-xl hover:shadow-blue-50 transition-all duration-300">
-            <div class="w-12 h-12 rounded-xl bg-blue-50 flex items-center justify-center mb-6 group-hover:bg-blue-600 transition-colors">
-              <svg class="text-blue-600 group-hover:text-white transition-colors" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <rect x="5" y="2" width="14" height="20" rx="2"/><path d="M12 18h.01"/>
+            <div class="flex flex-col gap-2.5">
+              <svg class="text-accent-ink" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z" />
               </svg>
+              <h3 class="text-[17px] font-semibold">You have an app that needs work</h3>
+              <p class="text-[15px] text-slate-600">
+                It needs upgrading, fixing or extending. That includes apps half-built with an AI app builder or left unfinished by a previous freelancer.
+              </p>
             </div>
-            <h3 class="text-xl font-bold text-slate-900 mb-3">Mobile Apps</h3>
-            <p class="text-slate-500 leading-relaxed text-sm">
-              Native-quality iOS and Android apps built with cross-platform tools. Ship to both app stores from a single, maintainable codebase.
-            </p>
-            <ul class="mt-6 space-y-2">
-              <li v-for="item in ['Capacitor', 'iOS & Android', 'Real-time updates', 'Push notifications']" :key="item" class="flex items-center gap-2 text-sm text-slate-600">
-                <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><circle cx="7" cy="7" r="7" fill="#EFF6FF"/><path d="M4 7L6.5 9.5L10 5" stroke="#2563EB" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                {{ item }}
-              </li>
-            </ul>
-          </div>
-
-          <!-- Hosting & Support -->
-          <div class="group rounded-2xl border border-slate-200 p-8 hover:border-blue-200 hover:shadow-xl hover:shadow-blue-50 transition-all duration-300">
-            <div class="w-12 h-12 rounded-xl bg-blue-50 flex items-center justify-center mb-6 group-hover:bg-blue-600 transition-colors">
-              <svg class="text-blue-600 group-hover:text-white transition-colors" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <rect x="2" y="2" width="20" height="8" rx="2"/><rect x="2" y="14" width="20" height="8" rx="2"/><line x1="6" y1="6" x2="6.01" y2="6"/><line x1="6" y1="18" x2="6.01" y2="18"/>
+            <div class="flex flex-col gap-2.5">
+              <svg class="text-accent-ink" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="9" cy="8" r="3.5" />
+                <path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.2a6.5 6.5 0 0 1 3.5 5.8" />
               </svg>
+              <h3 class="text-[17px] font-semibold">Your team isn't getting much from AI tools</h3>
+              <p class="text-[15px] text-slate-600">
+                A dev team that has bought Claude Code or Cursor licenses and wants them to change how work actually gets done.
+              </p>
             </div>
-            <h3 class="text-xl font-bold text-slate-900 mb-3">Hosting &amp; Support</h3>
-            <p class="text-slate-500 leading-relaxed text-sm">
-              We don't just build and disappear. We handle your hosting infrastructure and provide ongoing support to keep your app running smoothly.
-            </p>
-            <ul class="mt-6 space-y-2">
-              <li v-for="item in ['Cloud hosting setup', 'Uptime monitoring', 'Regular updates & maintenance', 'Priority bug fixes']" :key="item" class="flex items-center gap-2 text-sm text-slate-600">
-                <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><circle cx="7" cy="7" r="7" fill="#EFF6FF"/><path d="M4 7L6.5 9.5L10 5" stroke="#2563EB" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                {{ item }}
-              </li>
+          </div>
+        </div>
+      </section>
+
+      <!-- ── Services ──────────────────────────────────────────────────────── -->
+      <section id="services" aria-labelledby="services-h" class="mx-auto flex max-w-[1200px] flex-col gap-10 px-6 py-14 tab:py-22">
+        <div class="flex max-w-[640px] flex-col gap-3">
+          <p class="eyebrow">Services</p>
+          <h2 id="services-h" class="font-serif text-[28px] font-semibold leading-[1.15] tab:text-[36px]">What I do</h2>
+        </div>
+
+        <div class="grid grid-cols-[repeat(auto-fit,minmax(300px,1fr))] gap-6">
+          <article v-for="service in buildServices" :key="service.title" class="card flex flex-col gap-3.5 p-7">
+            <h3 class="font-serif text-[24px] font-semibold">{{ service.title }}</h3>
+            <p class="text-[15px] text-slate-600">{{ service.body }}</p>
+            <ul class="flex list-disc flex-col gap-1.5 pl-[18px] text-[15px] text-slate-700">
+              <li v-for="point in service.points" :key="point">{{ point }}</li>
             </ul>
+            <p class="mt-auto border-t border-slate-200 pt-3.5 text-[13px] text-slate-600">{{ service.note }}</p>
+          </article>
+        </div>
+
+        <article class="card flex flex-col gap-5 p-7">
+          <div class="flex max-w-[720px] flex-col gap-2.5">
+            <h3 class="font-serif text-[24px] font-semibold">AI agent workflows for dev teams</h3>
+            <p class="text-[15px] text-slate-600">
+              I set your team up to get real output from coding agents: Claude Code setup, project context files and conventions, custom skills, review pipelines, and training for the people who will use them.
+            </p>
+          </div>
+          <div class="grid grid-cols-[repeat(auto-fit,minmax(240px,1fr))] gap-4">
+            <div
+              v-for="pkg in agentPackages"
+              :key="pkg.title"
+              class="flex flex-col gap-1.5 rounded-lg border border-slate-200 bg-slate-50 p-5"
+            >
+              <p class="text-[12px] font-semibold uppercase tracking-[0.06em] text-accent-ink">{{ pkg.label }}</p>
+              <h4 class="text-[16px] font-semibold">{{ pkg.title }}</h4>
+              <p class="text-[14px] text-slate-600">{{ pkg.body }}</p>
+            </div>
+          </div>
+        </article>
+
+        <div class="grid grid-cols-[repeat(auto-fit,minmax(300px,1fr))] gap-6">
+          <article v-for="service in platformServices" :key="service.title" class="card flex flex-col gap-3.5 p-7">
+            <h3 class="font-serif text-[24px] font-semibold">{{ service.title }}</h3>
+            <p class="text-[15px] text-slate-600">{{ service.body }}</p>
+            <ul class="flex list-disc flex-col gap-1.5 pl-[18px] text-[15px] text-slate-700">
+              <li v-for="point in service.points" :key="point">{{ point }}</li>
+            </ul>
+          </article>
+        </div>
+      </section>
+
+      <!-- ── Recent work ───────────────────────────────────────────────────── -->
+      <section id="work" aria-labelledby="work-h" class="border-y border-slate-200 bg-white">
+        <div class="mx-auto flex max-w-[1200px] flex-col gap-10 px-6 py-14 tab:py-22">
+          <div class="flex max-w-[640px] flex-col gap-3">
+            <p class="eyebrow">Recent work</p>
+            <h2 id="work-h" class="font-serif text-[28px] font-semibold leading-[1.15] tab:text-[36px]">
+              Software that's in production
+            </h2>
+            <p class="text-[16px] text-slate-600">Client names are withheld. I'm glad to go into detail on a call.</p>
+          </div>
+          <div class="grid grid-cols-[repeat(auto-fit,minmax(300px,1fr))] gap-6">
+            <article
+              v-for="project in work"
+              :key="project.title"
+              class="flex flex-col gap-3.5 rounded-xl border border-slate-200 bg-slate-50 p-7"
+            >
+              <div class="flex justify-center pb-1.5">
+                <MockDevice :kind="project.kind" />
+              </div>
+              <p class="text-[12px] font-semibold uppercase tracking-[0.06em] text-slate-600">{{ project.label }}</p>
+              <h3 class="font-serif text-[22px] font-semibold leading-[1.25]">{{ project.title }}</h3>
+              <ul class="flex list-disc flex-col gap-2 pl-[18px] text-[15px] text-slate-700">
+                <li v-for="point in project.points" :key="point">{{ point }}</li>
+              </ul>
+            </article>
           </div>
         </div>
-      </div>
-    </section>
+      </section>
 
-    <!-- ── Why Us ──────────────────────────────────────────────────────────── -->
-    <section class="py-24 bg-slate-50">
-      <div class="mx-auto max-w-6xl px-6">
-        <div class="grid lg:grid-cols-2 gap-16 items-center">
-          <div>
-            <span class="text-xs font-semibold tracking-widest text-blue-600 uppercase">Why Powerline Labs</span>
-            <h2 class="mt-3 text-4xl font-extrabold tracking-tight text-slate-900">Built for speed.<br>Built to last.</h2>
-            <p class="mt-5 text-slate-500 leading-relaxed">
-              We're a focused studio — no account managers, no bloated teams. You work directly with the engineers building your product.
+      <!-- ── Process ───────────────────────────────────────────────────────── -->
+      <section id="process" aria-labelledby="process-h" class="mx-auto flex max-w-[1200px] flex-col gap-10 px-6 py-14 tab:py-22">
+        <div class="flex max-w-[640px] flex-col gap-3">
+          <p class="eyebrow">Process</p>
+          <h2 id="process-h" class="font-serif text-[28px] font-semibold leading-[1.15] tab:text-[36px]">
+            Four steps, one fixed price
+          </h2>
+        </div>
+        <ol class="grid grid-cols-[repeat(auto-fit,minmax(230px,1fr))] gap-6">
+          <li
+            v-for="(step, index) in steps"
+            :key="step.title"
+            class="flex flex-row gap-4 border-t-2 border-slate-800 pt-5 tab:flex-col tab:gap-2.5"
+          >
+            <div class="pb-3 pt-2">
+              <MockDevice kind="phone" :max="step.built" />
+            </div>
+            <div class="flex min-w-0 flex-col gap-2.5">
+              <span class="font-serif text-[20px] font-semibold text-accent-ink">{{ index + 1 }}</span>
+              <h3 class="text-[17px] font-semibold">{{ step.title }}</h3>
+              <p class="text-[15px] text-slate-600">{{ step.body }}</p>
+            </div>
+          </li>
+        </ol>
+        <div class="card grid grid-cols-[repeat(auto-fit,minmax(240px,1fr))] gap-7 p-7">
+          <div v-for="item in commitments" :key="item.title" class="flex flex-col gap-1.5">
+            <h3 class="text-[16px] font-semibold">{{ item.title }}</h3>
+            <p class="text-[14px] text-slate-600">{{ item.body }}</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ── About ─────────────────────────────────────────────────────────── -->
+      <section id="about" aria-labelledby="about-h" class="border-y border-slate-200 bg-white">
+        <div class="mx-auto flex max-w-[1200px] flex-wrap items-start gap-x-16 gap-y-12 px-6 py-14 tab:py-22">
+          <img
+            src="/images/wade-tracy.jpg"
+            alt="Wade Tracy"
+            width="540"
+            height="666"
+            loading="lazy"
+            class="aspect-[1084/1336] w-[270px] max-w-full flex-[0_1_270px] rounded-xl object-cover"
+          >
+          <div class="flex min-w-0 flex-[1_1_440px] flex-col gap-5">
+            <p class="eyebrow">About</p>
+            <h2 id="about-h" class="font-serif text-[28px] font-semibold leading-[1.15] tab:text-[36px]">I'm Wade Tracy.</h2>
+            <p class="text-[17px] leading-[1.65] text-slate-700">
+              I've worked in software for nearly 20 years. I started with Blackberry Java apps, moved to .NET, BizTalk and SSIS, jumped ship to DevOps and finally to full-stack development building web and mobile apps. I've learned to save money by leveraging AI where it makes sense and I pass the savings on to my clients.
+            </p>
+            <p class="text-[17px] leading-[1.65] text-slate-700">
+              There are no account managers and no handoffs between teams. When you email or call, you reach the person who is building your software.
+            </p>
+            <blockquote class="mt-2 font-serif text-[26px] font-semibold leading-[1.3] text-slate-900">
+              &ldquo;I believe in power through simplicity.&rdquo;
+            </blockquote>
+          </div>
+        </div>
+      </section>
+
+      <!-- ── Contact ───────────────────────────────────────────────────────── -->
+      <section id="contact" aria-labelledby="contact-h" class="on-dark bg-slate-900 text-slate-100">
+        <div class="mx-auto flex max-w-[1200px] flex-wrap gap-x-16 gap-y-12 px-6 py-14 tab:py-22">
+          <div class="flex min-w-0 flex-[1_1_380px] flex-col gap-5">
+            <p class="eyebrow text-accent-on-dark">Contact</p>
+            <h2 id="contact-h" class="font-serif text-[30px] font-semibold leading-[1.12] tab:text-[40px]">
+              Tell me about your project
+            </h2>
+            <p class="text-[17px] leading-[1.6] text-slate-300">
+              A few sentences is enough: what you're building or fixing, your timeline, and anything that's in the way. I reply within one business day.
+            </p>
+            <p class="mt-2 text-[15px] text-slate-300">
+              Prefer email?
+              <a href="mailto:support@powerlinelabs.com" class="font-semibold text-slate-50 underline">support@powerlinelabs.com</a>
             </p>
           </div>
 
-          <div class="grid sm:grid-cols-2 gap-6">
-            <div v-for="item in [
-              { icon: '⚡', title: 'Fast Delivery', body: 'Lean process means your product ships in weeks, not months.' },
-              { icon: '🎯', title: 'Direct Access', body: 'Work directly with senior engineers — no layers of management.' },
-              { icon: '🔒', title: 'Quality Code', body: 'Typed, tested, and documented. Code you can build on for years.' },
-              { icon: '🚀', title: 'Launch Ready', body: 'We handle CI/CD, hosting, and monitoring so you go live with confidence.' },
-            ]" :key="item.title" class="rounded-xl bg-white border border-slate-200 p-6">
-              <div class="text-2xl mb-3">{{ item.icon }}</div>
-              <h3 class="font-bold text-slate-900 mb-1.5">{{ item.title }}</h3>
-              <p class="text-sm text-slate-500 leading-relaxed">{{ item.body }}</p>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ── Process ────────────────────────────────────────────────────────── -->
-    <section id="process" class="py-24 bg-white">
-      <div class="mx-auto max-w-6xl px-6">
-        <div class="text-center mb-16">
-          <span class="text-xs font-semibold tracking-widest text-blue-600 uppercase">How We Work</span>
-          <h2 class="mt-3 text-4xl font-extrabold tracking-tight text-slate-900">From Idea to Launch</h2>
-          <p class="mt-4 text-slate-500 max-w-xl mx-auto">
-            A straightforward process designed to keep things moving and keep you informed every step of the way.
-          </p>
-        </div>
-
-        <div class="relative">
-          <!-- Connector line -->
-          <div class="hidden md:block absolute top-10 left-0 right-0 h-px bg-slate-200 mx-28"></div>
-
-          <div class="grid md:grid-cols-4 gap-8">
-            <div v-for="(step) in [
-              { num: '01', title: 'Discovery', body: 'We dig into your goals, users, and constraints to define the right scope.' },
-              { num: '02', title: 'Design', body: 'UX wireframes and UI mockups aligned with your brand before a line of code is written.' },
-              { num: '03', title: 'Build', body: 'Iterative development with weekly demos so you always see progress.' },
-              { num: '04', title: 'Launch', body: 'Deploy, monitor, and iterate. We stay hands-on through go-live and beyond.' },
-            ]" :key="step.num" class="relative text-center">
-              <div class="w-20 h-20 rounded-full border-2 border-slate-200 bg-white flex flex-col items-center justify-center mx-auto mb-6 relative z-10">
-                <span class="text-xs font-bold text-blue-600 tracking-widest">{{ step.num }}</span>
-              </div>
-              <h3 class="font-bold text-slate-900 mb-2">{{ step.title }}</h3>
-              <p class="text-sm text-slate-500 leading-relaxed">{{ step.body }}</p>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ── Contact ────────────────────────────────────────────────────────── -->
-    <section id="contact" class="py-24 bg-slate-900">
-      <div class="mx-auto max-w-6xl px-6">
-        <div class="grid lg:grid-cols-2 gap-16">
-          <!-- Left copy -->
-          <div class="text-white">
-            <span class="text-xs font-semibold tracking-widest text-blue-400 uppercase">Get In Touch</span>
-            <h2 class="mt-3 text-4xl font-extrabold tracking-tight">Let's Build Something Great</h2>
-            <p class="mt-5 text-slate-400 leading-relaxed">
-              Tell us about your project and we'll get back to you within one business day.
-            </p>
-
-            <div class="mt-10 space-y-6">
-              <div class="flex items-start gap-4">
-                <div class="w-10 h-10 rounded-lg bg-slate-800 flex items-center justify-center shrink-0">
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#60A5FA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/>
-                  </svg>
-                </div>
-                <div>
-                  <div class="text-sm font-semibold text-white">Email</div>
-                  <a href="mailto:support@powerlinelabs.com" class="text-slate-400 text-sm hover:text-blue-400 transition-colors">support@powerlinelabs.com</a>
-                </div>
-              </div>
-
-              <div class="flex items-start gap-4">
-                <div class="w-10 h-10 rounded-lg bg-slate-800 flex items-center justify-center shrink-0">
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#60A5FA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
-                  </svg>
-                </div>
-                <div>
-                  <div class="text-sm font-semibold text-white">Response Time</div>
-                  <div class="text-slate-400 text-sm">Within 1 business day</div>
-                </div>
-              </div>
-            </div>
+          <div
+            v-if="formStatus === 'success'"
+            role="status"
+            class="flex min-w-0 flex-[1_1_440px] flex-col gap-3 rounded-xl bg-white p-7 text-slate-900"
+          >
+            <h3 class="font-serif text-[24px] font-semibold">Message sent</h3>
+            <p class="text-[15px] text-slate-600">Thanks for getting in touch. I'll reply within one business day.</p>
+            <button type="button" class="btn btn-secondary mt-2 self-start" @click="formStatus = 'idle'">
+              Send another message
+            </button>
           </div>
 
-          <!-- Form -->
-          <div>
-            <!-- Success state -->
-            <div v-if="formStatus === 'success'" class="rounded-2xl bg-white/5 border border-white/10 p-8 text-center">
-              <div class="w-14 h-14 rounded-full bg-green-500/20 flex items-center justify-center mx-auto mb-4">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#22C55E" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M20 6L9 17l-5-5"/>
-                </svg>
-              </div>
-              <h3 class="text-xl font-bold text-white mb-2">Message Sent!</h3>
-              <p class="text-slate-400 text-sm">Thanks for reaching out. We'll be in touch within one business day.</p>
-              <button
-                class="mt-6 text-sm text-blue-400 hover:text-blue-300 transition-colors"
-                @click="formStatus = 'idle'"
-              >Send another message</button>
-            </div>
-
-            <!-- Form -->
-            <form v-else class="rounded-2xl bg-white/5 border border-white/10 p-8 space-y-5" @submit.prevent="submitForm">
-              <div class="grid sm:grid-cols-2 gap-5">
-                <div>
-                  <label class="block text-sm font-medium text-slate-300 mb-1.5" for="name">Name *</label>
-                  <input
-                    id="name"
-                    v-model="form.name"
-                    type="text"
-                    required
-                    placeholder="Jane Smith"
-                    class="w-full rounded-lg bg-white/5 border border-white/10 text-white placeholder-slate-500 px-4 py-2.5 text-sm focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition-colors"
-                  >
-                </div>
-                <div>
-                  <label class="block text-sm font-medium text-slate-300 mb-1.5" for="email">Email *</label>
-                  <input
-                    id="email"
-                    v-model="form.email"
-                    type="email"
-                    required
-                    placeholder="jane@company.com"
-                    class="w-full rounded-lg bg-white/5 border border-white/10 text-white placeholder-slate-500 px-4 py-2.5 text-sm focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition-colors"
-                  >
-                </div>
-              </div>
-
-              <div>
-                <label class="block text-sm font-medium text-slate-300 mb-1.5" for="company">Company</label>
+          <form
+            v-else
+            class="flex min-w-0 flex-[1_1_440px] flex-col gap-[18px] rounded-xl bg-white p-7 text-slate-900"
+            @submit.prevent="submitForm"
+          >
+            <div class="grid grid-cols-[repeat(auto-fit,minmax(200px,1fr))] gap-[18px]">
+              <div class="flex flex-col gap-1.5">
+                <label for="c-name" class="text-[14px] font-medium">Name</label>
                 <input
-                  id="company"
-                  v-model="form.company"
+                  id="c-name"
+                  v-model="form.name"
+                  name="name"
                   type="text"
-                  placeholder="Acme Inc. (optional)"
-                  class="w-full rounded-lg bg-white/5 border border-white/10 text-white placeholder-slate-500 px-4 py-2.5 text-sm focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition-colors"
+                  required
+                  autocomplete="name"
+                  class="min-h-11 rounded-md border border-slate-500 bg-white px-3 py-2 text-[15px]"
                 >
               </div>
-
-              <div>
-                <label class="block text-sm font-medium text-slate-300 mb-1.5" for="message">Message *</label>
-                <textarea
-                  id="message"
-                  v-model="form.message"
+              <div class="flex flex-col gap-1.5">
+                <label for="c-email" class="text-[14px] font-medium">Email</label>
+                <input
+                  id="c-email"
+                  v-model="form.email"
+                  name="email"
+                  type="email"
                   required
-                  rows="5"
-                  placeholder="Tell us about your project — what you're building, your timeline, and any specific challenges..."
-                  class="w-full rounded-lg bg-white/5 border border-white/10 text-white placeholder-slate-500 px-4 py-2.5 text-sm focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition-colors resize-none"
-                ></textarea>
+                  autocomplete="email"
+                  class="min-h-11 rounded-md border border-slate-500 bg-white px-3 py-2 text-[15px]"
+                >
               </div>
-
-              <div v-if="formStatus === 'error'" class="rounded-lg bg-red-500/10 border border-red-500/20 px-4 py-3 text-sm text-red-400">
-                {{ formError || 'Something went wrong. Please try again or email us directly.' }}
-              </div>
-
-              <button
-                type="submit"
-                :disabled="formStatus === 'submitting'"
-                class="w-full flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-blue-600 hover:bg-blue-500 disabled:opacity-60 disabled:cursor-not-allowed text-white font-semibold text-sm transition-colors"
+            </div>
+            <div class="flex flex-col gap-1.5">
+              <label for="c-company" class="text-[14px] font-medium">
+                Company <span class="font-normal text-slate-600">(optional)</span>
+              </label>
+              <input
+                id="c-company"
+                v-model="form.company"
+                name="company"
+                type="text"
+                autocomplete="organization"
+                class="min-h-11 rounded-md border border-slate-500 bg-white px-3 py-2 text-[15px]"
               >
-                <svg v-if="formStatus === 'submitting'" class="animate-spin" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-                  <path d="M21 12a9 9 0 1 1-6.219-8.56"/>
-                </svg>
-                {{ formStatus === 'submitting' ? 'Sending…' : 'Send Message' }}
-              </button>
-            </form>
-          </div>
+            </div>
+            <div class="flex flex-col gap-1.5">
+              <label for="c-message" class="text-[14px] font-medium">What do you need?</label>
+              <textarea
+                id="c-message"
+                v-model="form.message"
+                name="message"
+                required
+                rows="6"
+                class="resize-y rounded-md border border-slate-500 bg-white px-3 py-2.5 text-[15px]"
+              />
+            </div>
+            <p v-if="formStatus === 'error'" role="alert" class="rounded-md border border-[#F5C1BC] bg-[#FCE4E2] px-3 py-2.5 text-[14px] text-[#B91C1C]">
+              {{ formError }}
+            </p>
+            <button type="submit" class="btn btn-primary disabled:opacity-70" :disabled="formStatus === 'submitting'">
+              {{ formStatus === 'submitting' ? 'Sending…' : 'Send message' }}
+            </button>
+            <p class="text-[13px] text-slate-600">Your message goes straight to me. I reply within one business day.</p>
+          </form>
         </div>
-      </div>
-    </section>
+      </section>
+    </main>
 
-    <!-- ── Footer ─────────────────────────────────────────────────────────── -->
-    <footer class="bg-slate-950 text-slate-500 py-10">
-      <div class="mx-auto max-w-6xl px-6 flex flex-col sm:flex-row items-center justify-between gap-4">
-        <div class="flex items-center gap-2.5">
-          <InsulatorLogo :size="22" />
-          <span class="font-bold text-slate-400 text-sm">Powerline Labs</span>
-        </div>
-        <p class="text-xs">© {{ new Date().getFullYear() }} Powerline Labs. All rights reserved.</p>
-        <nav class="flex gap-6 text-xs">
-          <a href="#services" class="hover:text-slate-300 transition-colors">Services</a>
-          <a href="#process" class="hover:text-slate-300 transition-colors">Process</a>
-          <a href="#contact" class="hover:text-slate-300 transition-colors">Contact</a>
+    <!-- ── Footer ──────────────────────────────────────────────────────────── -->
+    <footer class="on-dark bg-slate-950 text-slate-300">
+      <div class="mx-auto flex max-w-[1200px] flex-wrap items-center justify-between gap-x-8 gap-y-4 px-6 py-8 text-[14px]">
+        <span class="font-serif text-[17px] font-semibold text-slate-50">Powerline Labs</span>
+        <nav aria-label="Footer" class="flex flex-wrap gap-x-6 gap-y-1">
+          <a v-for="link in navLinks" :key="link.href" :href="link.href" class="py-3 hover:text-slate-50">{{ link.label }}</a>
+          <a href="#contact" class="py-3 hover:text-slate-50">Contact</a>
         </nav>
+        <span>© {{ new Date().getFullYear() }} Powerline Labs</span>
       </div>
     </footer>
-
   </div>
 </template>
