@@ -198,17 +198,29 @@ const form = reactive<ContactForm>({ name: '', email: '', company: '', message: 
 const formStatus = ref<'idle' | 'submitting' | 'success' | 'error'>('idle')
 const formError = ref('')
 
+// Spam protection: `website` is a honeypot that real visitors never see, and `startedAt`
+// lets the server reject forms submitted faster than a person could fill them in.
+const honeypot = ref('')
+const formStartedAt = ref<number>()
+onMounted(() => {
+  formStartedAt.value = Date.now()
+})
+
 async function submitForm() {
   formStatus.value = 'submitting'
   formError.value = ''
 
   try {
-    await $fetch('/api/contact', { method: 'POST', body: { ...form } })
+    await $fetch('/api/contact', {
+      method: 'POST',
+      body: { ...form, website: honeypot.value, startedAt: formStartedAt.value },
+    })
     formStatus.value = 'success'
     form.name = ''
     form.email = ''
     form.company = ''
     form.message = ''
+    formStartedAt.value = Date.now()
   } catch {
     formStatus.value = 'error'
     formError.value = 'Your message did not send. Please try again, or email me directly.'
@@ -560,6 +572,11 @@ async function submitForm() {
             class="flex min-w-0 flex-[1_1_440px] flex-col gap-[18px] rounded-xl bg-white p-7 text-slate-900"
             @submit.prevent="submitForm"
           >
+            <!-- Honeypot: kept off-screen (not display:none, which some bots skip) and out of the tab order. -->
+            <div aria-hidden="true" class="absolute -left-[9999px] h-px w-px overflow-hidden">
+              <label for="c-website">Website</label>
+              <input id="c-website" v-model="honeypot" name="website" type="text" tabindex="-1" autocomplete="off">
+            </div>
             <div class="grid grid-cols-[repeat(auto-fit,minmax(200px,1fr))] gap-[18px]">
               <div class="flex flex-col gap-1.5">
                 <label for="c-name" class="text-[14px] font-medium">Name</label>
