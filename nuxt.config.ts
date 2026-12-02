@@ -14,31 +14,31 @@ export default defineNuxtConfig({
 
   app: {
     head: {
-      title: 'Powerline Labs — Web & Mobile App Development',
+      title: 'Powerline Labs | Production web and mobile apps, built by one senior engineer',
       meta: [
         { charset: 'utf-8' },
         { name: 'viewport', content: 'width=device-width, initial-scale=1' },
         {
           name: 'description',
           content:
-            'Powerline Labs builds high-performance web and mobile applications for businesses ready to move fast. Modern tech, clean code, real results.',
+            'I build, maintain and extend production web and mobile apps, and I use AI coding agents to ship them faster without giving up control or quality. Fixed-price projects, and you work directly with the person building it.',
         },
         { name: 'theme-color', content: '#0F172A' },
         // Open Graph
         { property: 'og:type', content: 'website' },
         { property: 'og:url', content: 'https://powerlinelabs.com' },
-        { property: 'og:title', content: 'Powerline Labs — Web & Mobile App Development' },
+        { property: 'og:title', content: 'Powerline Labs | Production web and mobile apps, built by one senior engineer' },
         {
           property: 'og:description',
           content:
-            'Powerline Labs builds high-performance web and mobile applications for businesses ready to move fast.',
+            'I build, maintain and extend production web and mobile apps, and I use AI coding agents to ship them faster without giving up control or quality. Fixed-price projects, and you work directly with the person building it.',
         },
         // Twitter
         { name: 'twitter:card', content: 'summary_large_image' },
-        { name: 'twitter:title', content: 'Powerline Labs — Web & Mobile App Development' },
+        { name: 'twitter:title', content: 'Powerline Labs | Production web and mobile apps, built by one senior engineer' },
         {
           name: 'twitter:description',
-          content: 'Powerline Labs builds high-performance web and mobile applications.',
+          content: 'I build, maintain and extend production web and mobile apps, and I use AI coding agents to ship them faster without giving up control or quality. Fixed-price projects, and you work directly with the person building it.',
         },
       ],
       link: [
@@ -47,7 +47,7 @@ export default defineNuxtConfig({
         { rel: 'preconnect', href: 'https://fonts.gstatic.com', crossorigin: '' },
         {
           rel: 'stylesheet',
-          href: 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap',
+          href: 'https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;500;600&display=swap',
         },
       ],
     },
