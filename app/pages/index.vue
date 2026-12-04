@@ -234,7 +234,7 @@ async function submitForm() {
     <header class="border-b border-slate-200 bg-white">
       <div class="mx-auto flex max-w-[1200px] flex-wrap items-center justify-between gap-x-8 gap-y-3 px-6 py-3">
         <a href="#top" class="flex min-h-11 items-center gap-2.5">
-          <PowerlineLogo :height="36" tone="dark" />
+          <PowerlineLogo :height="36" class="text-slate-900" />
         </a>
         <nav aria-label="Main" class="flex flex-wrap items-center gap-x-7 gap-y-1 text-[14px] font-medium">
           <a v-for="link in navLinks" :key="link.href" :href="link.href" class="hidden py-3 hover:text-slate-700 tab:inline">
@@ -272,7 +272,7 @@ async function submitForm() {
     >
       <div class="flex items-center justify-between border-b border-slate-200 px-6 py-3">
         <a href="#top" class="flex min-h-11 items-center gap-2.5" @click="closeMenu">
-          <PowerlineLogo :height="36" tone="dark" />
+          <PowerlineLogo :height="36" class="text-slate-900" />
         </a>
         <button
           ref="closeButton"
@@ -640,7 +640,7 @@ async function submitForm() {
     <!-- ── Footer ──────────────────────────────────────────────────────────── -->
     <footer class="on-dark bg-slate-950 text-slate-300">
       <div class="mx-auto flex max-w-[1200px] flex-wrap items-center justify-between gap-x-8 gap-y-4 px-6 py-8 text-[14px]">
-        <PowerlineLogo :height="30" tone="light" />
+        <PowerlineLogo :height="30" class="text-slate-50" />
         <nav aria-label="Footer" class="flex flex-wrap gap-x-6 gap-y-1">
           <a v-for="link in navLinks" :key="link.href" :href="link.href" class="py-3 hover:text-slate-50">{{ link.label }}</a>
           <a href="#contact" class="py-3 hover:text-slate-50">Contact</a>

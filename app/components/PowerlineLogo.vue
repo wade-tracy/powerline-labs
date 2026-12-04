@@ -1,38 +1,31 @@
 <script setup lang="ts">
-// Powerline Labs logo, shown as PNGs pre-rendered by Inkscape (public/logo/).
-// Chrome draws the tower's thin lines harshly at these sizes on 1x screens, so the site uses
-// Inkscape's rendering instead of the SVG. The vector artwork lives in app/assets/logo/.
-// To change the artwork or add a size/tone: edit scripts/render-logo.sh, run `npm run render-logo`,
-// then add the new size to WIDTHS below.
+// Powerline Labs logo (tower + wordmark), drawn inline from app/assets/logo/powerline-labs-lockup.svg.
+// That file is a cleaned copy of the designer's export SVG-01.svg: cropped to the artwork, and filled
+// with currentColor, so set the colour with a text-* class.
 //
-// Each PNG is shown at its natural size, so the browser never rescales it. Chrome draws images
-// on whole pixels by itself, so don't add a transform to "fix" a fractional position: that
-// moves the image off the pixel grid and blurs it.
+// Note: Chrome on Apple Silicon Macs can render the tower's thin lines jaggedly on 1x external
+// monitors with hardware acceleration on. That's a browser rendering issue, not the artwork.
+import lockupSvg from '~/assets/logo/powerline-labs-lockup.svg?raw'
 
-// CSS width of each rendered height (the 1x PNG's width).
-const WIDTHS = {
-  36: 167,
-  30: 139,
-} as const
-
-type LogoHeight = keyof typeof WIDTHS
-
-const props = withDefaults(defineProps<{ height?: LogoHeight; tone?: 'dark' | 'light' }>(), {
+const props = withDefaults(defineProps<{ height?: number }>(), {
   height: 36,
-  tone: 'dark',
 })
-
-const base = computed(() => `/logo/powerline-labs-${props.height}-${props.tone}`)
-const srcset = computed(() => [1, 2, 3].map(s => `${base.value}@${s}x.png ${s}x`).join(', '))
 </script>
 
 <template>
-  <img
-    :src="`${base}@1x.png`"
-    :srcset="srcset"
-    :width="WIDTHS[props.height]"
-    :height="props.height"
-    alt="Powerline Labs"
-    class="block shrink-0"
-  >
+  <span
+    class="powerline-logo inline-flex shrink-0"
+    :style="{ height: `${props.height}px` }"
+    role="img"
+    aria-label="Powerline Labs"
+    v-html="lockupSvg"
+  />
 </template>
+
+<style scoped>
+.powerline-logo :deep(svg) {
+  display: block;
+  height: 100%;
+  width: auto;
+}
+</style>
