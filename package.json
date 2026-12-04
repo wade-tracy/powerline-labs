@@ -7,7 +7,8 @@
     "dev": "nuxt dev",
     "generate": "nuxt generate",
     "preview": "nuxt preview",
-    "postinstall": "nuxt prepare"
+    "postinstall": "nuxt prepare",
+    "render-logo": "bash scripts/render-logo.sh"
   },
   "overrides": {
     "serialize-javascript": "^7.0.4"
